@@ -13,13 +13,17 @@ const ALLOWED_PATHS = ['threads/messages', 'tts']
 /* Only these models can be requested */
 const ALLOWED_MODELS = ['gpt-4o-mini', 'gpt-4o']
 
-// Websites allowed to call this function
-const ALLOWED_ORIGINS = ['https://oracle-six-snowy.vercel.app']
+// The live website that is allowed to call this function
+const LIVE_ORIGIN = 'https://oracle-six-snowy.vercel.app'
+
+// This project's own preview builds, so a branch can be tested before merging.
+// (Only deployments in the glamora-s-projects Vercel team can use these addresses.)
+const isPreview = (o) => /^https:\/\/oracle-[a-z0-9-]+-glamora-s-projects\.vercel\.app$/.test(o)
 
 export default async function handler(req, res) {
   // Block calls that come from other websites
   const origin = req.headers.origin
-  if (origin && !ALLOWED_ORIGINS.includes(origin)) {
+  if (origin && origin !== LIVE_ORIGIN && !isPreview(origin)) {
     return res.status(403).json({ error: 'Origin not allowed' })
   }
 

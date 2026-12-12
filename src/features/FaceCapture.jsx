@@ -33,6 +33,7 @@ export default function FaceCapture({ onCapture, onSkip }) {
 
   const [preview, setPreview]   = useState(null)
   const [image, setImage]       = useState(null)
+  const [agreed, setAgreed]     = useState(false)  // has the user ticked the consent box?
   const fileInputRef            = useRef(null)
 
   /* ── Show a preview and prepare the base64 image ─ */
@@ -54,6 +55,12 @@ export default function FaceCapture({ onCapture, onSkip }) {
         <p>Let ORACLE see you — not just your answers.</p>
         <p className="face-sub">
           Your face tells a story your words sometimes hide.
+        </p>
+        {/* Honest notice: says where the photo goes, no promises we can't check */}
+        <p className="face-sub">
+          Your photo is sent to an AI service to write today's reading. ORACLE may
+          remember what it learns across days. It is for reflection only, not
+          medical advice. You can skip this step.
         </p>
       </div>
 
@@ -79,10 +86,24 @@ export default function FaceCapture({ onCapture, onSkip }) {
         />
       </div>
 
+      {/* Consent: the read button stays off until this is ticked */}
+      <label className="face-sub">
+        <input
+          type="checkbox"
+          checked={agreed}
+          onChange={(e) => setAgreed(e.target.checked)}
+        />
+        {' '}I understand and I'm happy to share this photo.
+      </label>
+
       {/* Actions */}
       <div className="face-actions">
         {image && (
-          <button className="face-submit" onClick={() => onCapture(image)}>
+          <button
+            className="face-submit"
+            onClick={() => onCapture(image)}
+            disabled={!agreed}
+          >
             Let ORACLE Read This
           </button>
         )}
